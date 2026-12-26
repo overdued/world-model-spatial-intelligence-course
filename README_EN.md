@@ -12,6 +12,8 @@ An open course: from world representation to prediction, planning, and physical 
 >
 > This repository is the content source of the course. Start learning from the website — you do not need to understand the repository's directory structure.
 
+[When does a world model help a robot choose?](website/i18n/en/docusaurus-plugin-content-docs/current/resources/frontiers-2026.mdx) · 21 preprints and a paired experiment, August–December 2026.
+
 ![Overview](website/static/img/world-model-overview.svg)
 
 ## What is this

@@ -12,6 +12,8 @@
 >
 > 本仓库是课程的内容源。学习请从网站开始，不需要理解仓库目录结构。
 
+[世界模型何时能帮机器人选对动作？](website/docs/resources/frontiers-2026.mdx) · 2026 年 8–12 月的 21 篇预印本与一个配对实验。
+
 ![Overview](website/static/img/world-model-overview.svg)
 
 ## 这是什么

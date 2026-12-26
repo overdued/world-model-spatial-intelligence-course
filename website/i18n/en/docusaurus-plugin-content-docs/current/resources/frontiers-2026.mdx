@@ -1,0 +1,62 @@
+---
+sidebar_position: 2.5
+title: When does a world model help a robot choose?
+sidebar_label: Late 2026 research guide
+description: Read 21 preprints on action ranking, cross-view planning and counterfactual replay, then design a paired experiment.
+---
+
+A robot approaches a half-open door. A left turn clears the opening. A right turn hits the frame. Most pixels in the two predicted videos could be identical. The planner still has to choose which way to turn.
+
+This selection covers 21 arXiv preprints from August through December 2026. We checked the entries on December 26. The latest first submission was December 24. The research descriptions summarize the authors’ reports. The exercise below is a proposed classroom study. We have not replicated the papers. Use the [paper filters](./papers.mdx) to browse by concept.
+
+## Start with a decision
+
+The simulator gives actions A and B returns of 0.60 and 0.55. Model I predicts 0.54 and 0.56. Model II predicts 0.80 and 0.70. Each planner picks the action with the highest predicted return.
+
+| Model | Mean absolute error | Choice | Decision regret |
+| --- | ---: | --- | ---: |
+| I | 0.035 | B | 0.05 |
+| II | 0.175 | A | 0.00 |
+
+Regret is the best true return in the candidate set minus the true return of the selected action. Model I predicts more accurately but picks the wrong action. Model II gets the ranking right, yet would incorrectly clear a safety threshold of 0.75. Define how the planner uses its prediction before selecting a metric.
+
+- [What Must a World Model Distinguish for Planning?](https://arxiv.org/abs/2609.33030) distinguishes information about mechanisms, responses and decisions. Increase the number of candidates from two to twenty and inspect the gap between the best two.
+- [The Planning Limits of Latent World Models](https://arxiv.org/abs/2609.39235) investigates visual features, horizons and subgoals. Fix the action budget and vary imagination length separately from replanning frequency.
+- [The Geometry of Action-Induced Change](https://arxiv.org/abs/2612.39633) separates state dimension from local response directions. The directions that move a door can change as it opens.
+
+## Does the goal survive a change of camera?
+
+[MV-JEPA](https://arxiv.org/abs/2612.39254) learns through cross-view prediction on synchronized trajectories. Give both models the same paired data and change only the prediction target. Report matched and mismatched goal views separately. The tested conditions do not establish robustness to arbitrary new cameras.
+
+[Spatial World Model](https://arxiv.org/abs/2612.41156) constrains latent transitions with orthogonality and directional ordering and studies how to compose local predictions on PointMaze. [World SLAM Model](https://arxiv.org/abs/2609.32626) maintains a persistent state and refines accumulated errors. Ask whether local actions compose into longer paths in the former and whether returning to the same place closes the loop in the latter.
+
+- [IC²](https://arxiv.org/abs/2612.38689) uses the discrepancy between an imagined endpoint and a goal image to correct aerial navigation trajectories. Compare endpoint distance under a fixed candidate budget.
+- [Spectral WM](https://arxiv.org/abs/2612.37900) represents a future interval with frequency coefficients. Keep elapsed physical time fixed when comparing control frequencies.
+
+## What caused the motion?
+
+| Paper | Focus | Useful control |
+| --- | --- | --- |
+| [RoboJEPA](https://arxiv.org/abs/2610.10515) | Data, capacity and compute across robot bodies | Hold compute fixed while varying embodiment diversity. |
+| [LAC-WM](https://arxiv.org/abs/2610.10846) | A shared latent action space | Hold out a robot and compare with explicit joint commands. |
+| [Gravis](https://arxiv.org/abs/2611.40617) | Embodied visual pretraining and heterogeneous experience | Match downstream adaptation budgets and ablate each source. |
+| [Motion World Models](https://arxiv.org/abs/2612.41448) | Joint RGB, dense motion and relative depth prediction | Test action recovery after brief occlusion. |
+| [External forces during fine-tuning](https://arxiv.org/abs/2612.38820) | Unobserved forces in simulated humanoid motion | Replay identical commands with and without a logged perturbation. |
+| [MimicNow](https://arxiv.org/abs/2612.39768) | Screening hard motions in a tracking curriculum | Check predicted failures in independent physics rollouts. |
+
+## Can we retry from the same state?
+
+[Everett](https://arxiv.org/abs/2612.40198) studies restoration of autoregressive model state. [WorldShop](https://arxiv.org/abs/2612.41455) studies whether an edit persists during exploration. Combine these questions in a small test. Save a checkpoint, place a marker, turn away and look back. Restore the checkpoint and repeat without placing the marker. The first branch should retain the marker. The second should have none. A screenshot alone loses object state and history.
+
+- [DreamTamer](https://arxiv.org/abs/2612.39173) examines whether different sampling seeds change the outcome under identical actions. [RoboImagine](https://arxiv.org/abs/2611.07850) compares futures with semantic and visual feedback. Keep every seed in the report to avoid selecting a lucky sample.
+- [PlayWorld](https://arxiv.org/abs/2608.13552) uses agent players to pursue long-horizon goals. [Video2World](https://arxiv.org/abs/2610.04432) asks agents to rebuild interactive simulations from videos. Test sustained interaction in the former and try actions absent from the source video in the latter.
+- [SplatWorlds](https://arxiv.org/abs/2612.40948) separates static visual environments from dynamic interactions. Change the background while keeping contact parameters fixed to isolate visual sensitivity.
+
+## Exercise · Four paired conditions
+
+1. Choose 20 restorable states. Split tuning and testing by scene. Fix the candidate actions, collision rule and success criterion in advance.
+2. For every state and candidate, cross matched and changed views with clean and perturbed dynamics. Restore the physical state, controller history and random generator state. Vary the sampling seed separately and retain failures.
+3. Let the model choose before inspecting simulator returns. Compare random selection, the current policy and model ranking on the same candidates. Record regret, success, collisions and planning latency.
+4. Pair differences by start state and aggregate by scene. Adjacent frames share history and are dependent. With few scenes, show the raw counts for each.
+
+**Submit one failure figure** with the first ranking reversal, the two simulator branches and the camera configuration. Explain whether extending the horizon changed the decision or only added compute.

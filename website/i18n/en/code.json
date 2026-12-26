@@ -111,6 +111,10 @@
     "message": "Mark as completed",
     "description": "Button label to mark a module as completed"
   },
+  "papersFilter.frontier2026": {
+    "message": "Only the Aug–Dec 2026 reading list",
+    "description": "Restrict papers to the late 2026 selection"
+  },
   "papersFilter.concept.all": {
     "message": "All",
     "description": "Paper concept filter chip"

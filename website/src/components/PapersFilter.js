@@ -37,6 +37,7 @@ function useLevelLabels() {
  * chips and UI chrome are locale-aware.
  */
 export default function PapersFilter() {
+  const [frontier, setFrontier] = useState(false);
   const [concept, setConcept] = useState('All');
   const [level, setLevel] = useState('All');
   const conceptLabels = useConceptLabels();
@@ -44,14 +45,24 @@ export default function PapersFilter() {
 
   const filtered = useMemo(() => {
     return papers
+      .filter((p) => !frontier || (p.submitted >= '2026-08-01' && p.submitted <= '2026-12-26'))
       .filter((p) => concept === 'All' || p.concept === concept)
       .filter((p) => level === 'All' || p.level === level)
       .sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || b.year - a.year);
-  }, [concept, level]);
+  }, [concept, level, frontier]);
 
   return (
     <div>
       <div className={styles.filters}>
+        <div className={styles.filterRow}>
+          <button
+            type="button"
+            className={`${styles.chip} ${frontier ? styles.chipActive : ''}`}
+            aria-pressed={frontier}
+            onClick={() => setFrontier((enabled) => !enabled)}>
+            <Translate id="papersFilter.frontier2026">只看 2026 年 8–12 月专题</Translate>
+          </button>
+        </div>
         <div className={styles.filterRow}>
           <span className={styles.filterLabel}>
             <Translate id="papersFilter.conceptLabel" description="Label before the concept filter chips">
@@ -105,7 +116,7 @@ export default function PapersFilter() {
                 {p.title}
               </a>
               <span className={styles.authors}>
-                {p.authors} · {p.year} · {p.venue}
+                {p.authors} · {p.submitted || p.year} · {p.venue}
               </span>
             </div>
             <div className={styles.tags}>
